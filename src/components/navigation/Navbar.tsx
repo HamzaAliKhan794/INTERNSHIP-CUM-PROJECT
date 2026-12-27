@@ -12,12 +12,15 @@ import {
   Users,
   UserPlus,
   Compass,
+  Map as MapIcon,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { Button } from '../common/Button';
+import { AuthModal, type AuthMode } from '../common/AuthModal';
 
 interface NavbarProps {
   isOverDarkHero?: boolean;
+  onOpenOverview?: () => void;
 }
 
 const SERVICE_MENU_ITEMS = [
@@ -34,13 +37,24 @@ const PROFESSIONALS_MENU_ITEMS = [
   { label: 'Start Entry Diagnostic', desc: 'Prepare a scoped project brief first', to: '/diagnostic', icon: Compass },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ isOverDarkHero = false }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  isOverDarkHero = false,
+  onOpenOverview,
+}) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'services' | 'professionals' | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<'services' | 'professionals' | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>('signin');
   const location = useLocation();
   const dropdownTimerRef = useRef<number | null>(null);
+
+  const openAuth = (mode: AuthMode) => {
+    setMobileOpen(false);
+    setAuthMode(mode);
+    setAuthOpen(true);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -79,6 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isOverDarkHero = false }) => {
     }`;
 
   return (
+    <>
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         useTransparent
@@ -94,6 +109,20 @@ export const Navbar: React.FC<NavbarProps> = ({ isOverDarkHero = false }) => {
 
         {/* Middle: Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-6 xl:gap-7" aria-label="Main navigation">
+          {onOpenOverview && (
+            <button
+              type="button"
+              onClick={onOpenOverview}
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
+                useTransparent
+                  ? 'text-[#F3DFB8] hover:text-white'
+                  : 'text-[#9E783B] hover:text-[#102B46]'
+              }`}
+            >
+              <MapIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Overview</span>
+            </button>
+          )}
           <NavLink to="/" end className={linkClass}>
             Home
           </NavLink>
@@ -221,17 +250,29 @@ export const Navbar: React.FC<NavbarProps> = ({ isOverDarkHero = false }) => {
         </nav>
 
         {/* Right: Actions */}
-        <div className="hidden lg:flex items-center gap-3">
-          <Link
-            to="/contact"
-            className={`px-3 py-2 text-[13.5px] font-medium transition-colors ${
+        <div className="hidden lg:flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => openAuth('signin')}
+            className={`px-2.5 py-2 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
               useTransparent
                 ? 'text-white/90 hover:text-white'
                 : 'text-[#475467] hover:text-[#102B46]'
             }`}
           >
             Sign In
-          </Link>
+          </button>
+          <button
+            type="button"
+            onClick={() => openAuth('signup')}
+            className={`rounded-lg border px-3 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
+              useTransparent
+                ? 'border-white/35 bg-white/8 text-white hover:bg-white/18'
+                : 'border-[#D0D5DD] bg-white text-[#102B46] hover:border-[#C69A55] hover:bg-[#F7F4ED]'
+            }`}
+          >
+            Sign Up
+          </button>
           <Button
             to="/diagnostic"
             variant={useTransparent ? 'gold' : 'primary'}
@@ -262,6 +303,19 @@ export const Navbar: React.FC<NavbarProps> = ({ isOverDarkHero = false }) => {
       {mobileOpen && (
         <div className="lg:hidden border-t border-[#E4E7EC] bg-white px-5 pb-6 pt-4 shadow-xl max-h-[calc(100vh-74px)] overflow-y-auto">
           <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
+            {onOpenOverview && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenOverview();
+                }}
+                className="flex items-center gap-2 rounded-lg px-3 py-3 text-left text-[15px] font-semibold text-[#9E783B] hover:bg-[#F7F4ED] hover:text-[#102B46]"
+              >
+                <MapIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>India Overview</span>
+              </button>
+            )}
             <NavLink
               to="/"
               end
@@ -370,12 +424,31 @@ export const Navbar: React.FC<NavbarProps> = ({ isOverDarkHero = false }) => {
             <Button to="/diagnostic" variant="primary" size="lg" className="w-full">
               Get Started — Free Diagnostic
             </Button>
-            <Button to="/contact" variant="secondary" size="lg" className="w-full">
-              Sign In / Enquiry Preview
-            </Button>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                className="w-full"
+                onClick={() => openAuth('signin')}
+              >
+                Sign In
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                className="w-full"
+                onClick={() => openAuth('signup')}
+              >
+                Sign Up
+              </Button>
+            </div>
           </div>
         </div>
       )}
     </header>
+    <AuthModal open={authOpen} initialMode={authMode} onClose={() => setAuthOpen(false)} />
+    </>
   );
 };

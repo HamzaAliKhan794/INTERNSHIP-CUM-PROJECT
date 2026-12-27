@@ -33,7 +33,11 @@ export const WindingJourneyScene: React.FC<WindingJourneySceneProps> = ({
   const activeStage = INTRO_STAGES[selectedIndex];
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[1280px] flex-col justify-center px-5 py-4 sm:px-8 lg:px-10 gap-5 sm:gap-6">
+    <section
+      id="journey-path"
+      aria-label="Seven-stage India entry workflow"
+      className="mx-auto flex w-full max-w-[1280px] flex-col justify-center px-5 py-16 sm:px-8 sm:py-20 lg:px-12 gap-6 sm:gap-8"
+    >
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <div className="font-label-mono inline-flex items-center gap-2 text-[10.5px] uppercase tracking-[0.24em] text-[#9E783B]">
@@ -333,6 +337,6 @@ export const WindingJourneyScene: React.FC<WindingJourneySceneProps> = ({
           </motion.div>
         </AnimatePresence>
       </div>
-    </div>
+    </section>
   );
 };

@@ -17,7 +17,7 @@ import {
   DisclaimerPage,
 } from './pages/LegalPages';
 
-const INTRO_SESSION_KEY = 'india_entry_intro_seen_v5';
+const INTRO_SESSION_KEY = 'india_entry_intro_seen_v6';
 
 export const App: React.FC = () => {
   const [showIntro, setShowIntro] = useState<boolean>(() => {
@@ -34,11 +34,14 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (showIntro) {
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
     } else {
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     }
     return () => {
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     };
   }, [showIntro]);

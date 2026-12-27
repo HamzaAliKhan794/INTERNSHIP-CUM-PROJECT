@@ -15,7 +15,12 @@ export interface IntroCity {
   landmarkLabel: string;
   architecturalNote: string;
   sectors: string[];
-  layoutVariant: 'poster' | 'split-right' | 'panoramic' | 'split-left' | 'framed';
+  /** Key matching CITY_IMAGES in CityCard.tsx */
+  imageKey: 'mumbai' | 'delhi' | 'bengaluru' | 'hyderabad' | 'chennai';
+  /** Ideal operating profile label shown on the unified landing page */
+  idealFor: string;
+  /** Manufacturing & commercial capability tags (illustrative) */
+  capabilities: string[];
   /** Approximate pin position on the gold-mesh India map (%) */
   mapPin: { left: string; top: string };
   /** SVG 0-100 coordinates for non-overlapping label + hairline leader line */
@@ -51,7 +56,9 @@ export const INTRO_CITIES: IntroCity[] = [
     landmarkLabel: 'Gateway of India',
     architecturalNote: '1924 • Indo-Saracenic Basalt Arch',
     sectors: ['Financial Services', 'Corporate HQ', 'Global Trading'],
-    layoutVariant: 'poster',
+    imageKey: 'mumbai',
+    idealFor: 'Regional headquarters, treasury desks & AD Category-I banking access',
+    capabilities: ['Corporate HQ & Treasury', 'BKC / Navi Mumbai Corridors', 'Maritime & Trade Desks'],
     mapPin: { left: '30.5%', top: '57.5%' },
     mapLabel: { pinX: 30.5, pinY: 57.5, labelX: 16.5, labelY: 56.5, align: 'right', shortText: 'MUMBAI' },
   },
@@ -66,7 +73,9 @@ export const INTRO_CITIES: IntroCity[] = [
     landmarkLabel: 'India Gate',
     architecturalNote: '1931 • Triumphal Sandstone Arch',
     sectors: ['Consulting & Policy', 'Enterprise Services', 'Manufacturing'],
-    layoutVariant: 'split-right',
+    imageKey: 'delhi',
+    idealFor: 'Policy-facing offices, northern supply chains & electronics manufacturing',
+    capabilities: ['Ministry & Embassy Proximity', 'Gurugram Enterprise Hubs', 'Noida Industrial Belts'],
     mapPin: { left: '36.8%', top: '33.5%' },
     mapLabel: { pinX: 36.8, pinY: 33.5, labelX: 50.0, labelY: 32.5, align: 'left', shortText: 'DELHI NCR' },
   },
@@ -81,7 +90,9 @@ export const INTRO_CITIES: IntroCity[] = [
     landmarkLabel: 'Vidhana Soudha',
     architecturalNote: '1956 • Neo-Dravidian Granite Facade',
     sectors: ['IT & Software', 'SaaS & AI', 'R&D / GCC'],
-    layoutVariant: 'panoramic',
+    imageKey: 'bengaluru',
+    idealFor: 'Software subsidiaries, deep-tech R&D centres & Global Capability Centres',
+    capabilities: ['Product & AI Engineering', 'DPIIT Startup Ecosystem', 'Aerospace & Precision R&D'],
     mapPin: { left: '37.8%', top: '73.5%' },
     mapLabel: { pinX: 37.8, pinY: 73.5, labelX: 23.0, labelY: 75.5, align: 'right', shortText: 'BENGALURU' },
   },
@@ -96,7 +107,9 @@ export const INTRO_CITIES: IntroCity[] = [
     landmarkLabel: 'Charminar',
     architecturalNote: '1591 • Four-Minaret Heritage Square',
     sectors: ['Life Sciences', 'Pharma & Biotech', 'Enterprise Tech'],
-    layoutVariant: 'split-left',
+    imageKey: 'hyderabad',
+    idealFor: 'Pharmaceutical R&D, biotech manufacturing & enterprise GCC campuses',
+    capabilities: ['Genome Valley Biotech Parks', 'HITEC City Tech Corridors', 'Medical Devices & APIs'],
     mapPin: { left: '41.2%', top: '61.5%' },
     mapLabel: { pinX: 41.2, pinY: 61.5, labelX: 57.5, labelY: 58.0, align: 'left', shortText: 'HYDERABAD' },
   },
@@ -111,7 +124,9 @@ export const INTRO_CITIES: IntroCity[] = [
     landmarkLabel: 'Chennai Central',
     architecturalNote: '1873 • Gothic-Revival Clock Terminal',
     sectors: ['Automotive', 'Industrial Mfg', 'Ports & Logistics'],
-    layoutVariant: 'framed',
+    imageKey: 'chennai',
+    idealFor: 'Export-oriented plants, automotive suppliers & Japanese industrial corridors',
+    capabilities: ['Auto & EV Manufacturing', 'Sriperumbudur / Oragadam Belt', 'Deep-Water Port Exports'],
     mapPin: { left: '45.0%', top: '73.0%' },
     mapLabel: { pinX: 45.0, pinY: 73.0, labelX: 61.5, labelY: 74.5, align: 'left', shortText: 'CHENNAI' },
   },
@@ -190,21 +205,165 @@ export const INTRO_STAGES: IntroJourneyStage[] = [
   },
 ];
 
-export interface IntroSceneMeta {
+export type OpportunityCategory =
+  | 'Manufacturing'
+  | 'Automotive & Mobility'
+  | 'Electronics & Hardware'
+  | 'Technology & R&D'
+  | 'Life Sciences & Pharma'
+  | 'Financial & Corporate'
+  | 'Supply Chain & Trade';
+
+export interface BusinessOpportunity {
   id: string;
-  navLabel: string;
-  shortNavLabel: string;
-  kind: 'opening' | 'city' | 'journey' | 'closing';
-  cityIndex?: number;
+  title: string;
+  category: OpportunityCategory;
+  entryType: string;
+  summary: string;
+  cityIds: IntroCityId[];
+  routeNote: string;
+  corridors: string[];
+  keywords: string[];
 }
 
-export const INTRO_SCENES: IntroSceneMeta[] = [
-  { id: 'opening', navLabel: 'Start', shortNavLabel: '00', kind: 'opening' },
-  { id: 'mumbai', navLabel: 'Mumbai', shortNavLabel: '01', kind: 'city', cityIndex: 0 },
-  { id: 'delhi-ncr', navLabel: 'Delhi NCR', shortNavLabel: '02', kind: 'city', cityIndex: 1 },
-  { id: 'bengaluru', navLabel: 'Bengaluru', shortNavLabel: '03', kind: 'city', cityIndex: 2 },
-  { id: 'hyderabad', navLabel: 'Hyderabad', shortNavLabel: '04', kind: 'city', cityIndex: 3 },
-  { id: 'chennai', navLabel: 'Chennai', shortNavLabel: '05', kind: 'city', cityIndex: 4 },
-  { id: 'journey', navLabel: '7-Stage Path', shortNavLabel: '06', kind: 'journey' },
-  { id: 'closing', navLabel: 'Enter', shortNavLabel: '07', kind: 'closing' },
+export const OPPORTUNITY_CATEGORIES: OpportunityCategory[] = [
+  'Manufacturing',
+  'Automotive & Mobility',
+  'Electronics & Hardware',
+  'Technology & R&D',
+  'Life Sciences & Pharma',
+  'Financial & Corporate',
+  'Supply Chain & Trade',
+];
+
+export const HERO_SEARCH_SUGGESTIONS: string[] = [
+  'Automotive & EV',
+  'Electronics / PCB',
+  'SaaS & GCC',
+  'Pharma & APIs',
+  'Precision Mfg',
+  'Corporate HQ',
+];
+
+export const BUSINESS_OPPORTUNITIES: BusinessOpportunity[] = [
+  {
+    id: 'opp-auto-ev',
+    title: 'Automotive Components & EV Sub-Assemblies',
+    category: 'Automotive & Mobility',
+    entryType: 'Manufacturing WOS / JV',
+    summary:
+      'Powertrain parts, battery packs, wiring harnesses, and tier-1/tier-2 automotive supplier units serving domestic OEMs and export ports.',
+    cityIds: ['chennai', 'delhi-ncr'],
+    routeNote: 'Automatic Route (Provisional)',
+    corridors: ['Japan', 'United States', 'Singapore'],
+    keywords: ['auto', 'automotive', 'ev', 'electric vehicle', 'battery', 'wiring', 'oem', 'tier-1', 'bearings', 'oragadam'],
+  },
+  {
+    id: 'opp-electronics-ems',
+    title: 'Electronics Manufacturing Services (EMS) & PCB Assembly',
+    category: 'Electronics & Hardware',
+    entryType: 'Industrial Unit / Contract Plant',
+    summary:
+      'Surface-mount assembly, industrial controllers, consumer electronics enclosures, and precision testing labs aligned to export logistics.',
+    cityIds: ['delhi-ncr', 'chennai', 'bengaluru'],
+    routeNote: 'Automatic Route (Provisional)',
+    corridors: ['Japan', 'Singapore', 'United States'],
+    keywords: ['electronics', 'pcb', 'ems', 'semiconductor', 'hardware', 'noida', 'sensors', 'iot', 'assembly'],
+  },
+  {
+    id: 'opp-precision-mfg',
+    title: 'Precision Machining & Industrial Automation Equipment',
+    category: 'Manufacturing',
+    entryType: 'Wholly Owned Subsidiary (Pvt Ltd)',
+    summary:
+      'CNC components, robotics integration, factory automation systems, and tool-room subsidiaries for global B2B industrial supply chains.',
+    cityIds: ['chennai', 'bengaluru', 'delhi-ncr'],
+    routeNote: 'Automatic Route (Provisional)',
+    corridors: ['Japan', 'United States'],
+    keywords: ['precision', 'machining', 'cnc', 'robotics', 'automation', 'factory', 'industrial', 'manufacturing', 'tooling'],
+  },
+  {
+    id: 'opp-saas-gcc',
+    title: 'Global Capability Centres (GCC) & Enterprise SaaS',
+    category: 'Technology & R&D',
+    entryType: 'Captive Subsidiary / R&D Entity',
+    summary:
+      'Dedicated engineering, cloud architecture, cybersecurity, and AI product-development teams operating as Indian captive subsidiaries.',
+    cityIds: ['bengaluru', 'hyderabad', 'delhi-ncr'],
+    routeNote: 'Automatic Route (Provisional)',
+    corridors: ['United States', 'Singapore', 'Japan'],
+    keywords: ['saas', 'software', 'ai', 'gcc', 'r&d', 'cloud', 'it', 'engineering', 'startup', 'product', 'tech'],
+  },
+  {
+    id: 'opp-pharma-api',
+    title: 'Pharmaceutical Formulations, APIs & Biotech R&D',
+    category: 'Life Sciences & Pharma',
+    entryType: 'Greenfield WOS / R&D Lab',
+    summary:
+      'Contract research, biologics, active pharmaceutical ingredients (APIs), and regulatory-compliant clinical development centres.',
+    cityIds: ['hyderabad', 'mumbai'],
+    routeNote: 'Mixed (Greenfield / Brownfield Review)',
+    corridors: ['United States', 'Mauritius', 'Singapore'],
+    keywords: ['pharma', 'pharmaceutical', 'api', 'biotech', 'life sciences', 'genome valley', 'clinical', 'medical', 'formulation'],
+  },
+  {
+    id: 'opp-med-devices',
+    title: 'Diagnostic & Medical Device Manufacturing',
+    category: 'Life Sciences & Pharma',
+    entryType: 'Manufacturing WOS',
+    summary:
+      'Surgical instruments, imaging sub-assemblies, and diagnostic consumables requiring sector-specific quality and regulatory planning.',
+    cityIds: ['hyderabad', 'chennai', 'bengaluru'],
+    routeNote: 'Automatic Route (Verify Licensing)',
+    corridors: ['Japan', 'United States', 'Singapore'],
+    keywords: ['medical', 'devices', 'diagnostic', 'healthcare', 'surgical', 'imaging', 'medtech', 'manufacturing'],
+  },
+  {
+    id: 'opp-corp-hq',
+    title: 'Regional Headquarters, Treasury & Advisory Desks',
+    category: 'Financial & Corporate',
+    entryType: 'WOS / Holding-Aligned Subsidiary',
+    summary:
+      'India-level commercial coordination, B2B institutional sales, corporate governance, and AD Category-I banking management.',
+    cityIds: ['mumbai', 'delhi-ncr'],
+    routeNote: 'Automatic Route (Non-Regulated Services)',
+    corridors: ['Singapore', 'Mauritius', 'Japan', 'United States'],
+    keywords: ['hq', 'headquarters', 'finance', 'treasury', 'consulting', 'banking', 'bkc', 'fintech', 'advisory', 'holding'],
+  },
+  {
+    id: 'opp-clean-energy',
+    title: 'Clean Energy Equipment & Grid Components',
+    category: 'Manufacturing',
+    entryType: 'Industrial WOS / Joint Venture',
+    summary:
+      'Solar balance-of-system components, power electronics, inverters, and energy-storage hardware aligned with regional industrial parks.',
+    cityIds: ['chennai', 'hyderabad', 'delhi-ncr'],
+    routeNote: 'Automatic Route (Provisional)',
+    corridors: ['Japan', 'Singapore', 'United States'],
+    keywords: ['energy', 'solar', 'renewable', 'grid', 'inverter', 'clean tech', 'storage', 'power', 'manufacturing'],
+  },
+  {
+    id: 'opp-supply-chain',
+    title: 'B2B Distribution, Port Logistics & Cold Chain',
+    category: 'Supply Chain & Trade',
+    entryType: 'WOS / B2B Wholesale Entity',
+    summary:
+      'Import-export hubs, bonded warehousing, freight-forwarding coordination, and B2B wholesale trading desks near major ports and airports.',
+    cityIds: ['mumbai', 'chennai', 'delhi-ncr'],
+    routeNote: 'Automatic Route (Trading Conditions Apply)',
+    corridors: ['Japan', 'Singapore', 'Mauritius'],
+    keywords: ['logistics', 'port', 'warehouse', 'supply chain', 'trade', 'wholesale', 'b2b', 'distribution', 'cold chain', 'export', 'import'],
+  },
+  {
+    id: 'opp-aerospace',
+    title: 'Aerospace Engineering & Defence-Adjacent Tooling',
+    category: 'Manufacturing',
+    entryType: 'R&D / Precision Subsidiary',
+    summary:
+      'Embedded avionics software, structural CAD/CAE services, and precision tooling — confirm sector-specific licensing thresholds before entry.',
+    cityIds: ['bengaluru', 'hyderabad'],
+    routeNote: 'Sector Review Required (Provisional)',
+    corridors: ['United States', 'Japan', 'Singapore'],
+    keywords: ['aerospace', 'avionics', 'defence', 'defense', 'cad', 'cae', 'precision', 'engineering', 'simulation'],
+  },
 ];

@@ -28,7 +28,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, onReplayIntro 
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#172536]">
-      <Navbar isOverDarkHero={isHome} />
+      <Navbar isOverDarkHero={isHome} onOpenOverview={onReplayIntro} />
       <main className="flex-1">{children}</main>
       <Footer onReplayIntro={onReplayIntro} />
     </div>
