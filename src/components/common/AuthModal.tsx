@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Info, Lock } from 'lucide-react';
 import { Modal } from './Modal';
 import { Button } from './Button';
+import type { MockAuthUser } from '../../types/assessment';
+import { makeId, setPreviewAuthUser } from '../../services/assessmentService';
 
 export type AuthMode = 'signin' | 'signup';
 
@@ -9,12 +11,14 @@ interface AuthModalProps {
   open: boolean;
   initialMode?: AuthMode;
   onClose: () => void;
+  onAuthenticated?: (user: MockAuthUser) => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   open,
   initialMode = 'signin',
   onClose,
+  onAuthenticated,
 }) => {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
@@ -61,7 +65,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
     setError('');
+    const user: MockAuthUser = {
+      investorId: makeId('inv'),
+      fullName: fullName.trim() || email.split('@')[0],
+      email: email.trim(),
+      organization: organization.trim() || 'Foreign Enterprise',
+      accountType,
+      signedInAt: new Date().toISOString(),
+    };
+    setPreviewAuthUser(user);
     setSubmitted(true);
+    if (onAuthenticated) {
+      onAuthenticated(user);
+    }
   };
 
   return (

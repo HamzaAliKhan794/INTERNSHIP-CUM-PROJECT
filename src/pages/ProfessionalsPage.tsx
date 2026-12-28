@@ -13,14 +13,19 @@ import {
   CITY_FILTER_OPTIONS,
   type SampleProfessional,
 } from '../data/professionals';
+import { useBusinessProfile } from '../context/BusinessProfileContext';
 
 export const ProfessionalsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
+  const { profile } = useBusinessProfile();
   const initialCity = searchParams.get('city') || 'All Cities';
+  const paramCountry = searchParams.get('country') || '';
 
   const [query, setQuery] = useState('');
   const [expertise, setExpertise] = useState('All Expertise');
-  const [country, setCountry] = useState('All Countries');
+  const [country, setCountry] = useState(
+    COUNTRY_FILTER_OPTIONS.includes(paramCountry) ? paramCountry : 'All Countries'
+  );
   const [language, setLanguage] = useState('All Languages');
   const [city, setCity] = useState(
     CITY_FILTER_OPTIONS.includes(initialCity) ? initialCity : 'All Cities'
@@ -91,6 +96,25 @@ export const ProfessionalsPage: React.FC = () => {
 
       <section className="py-12 sm:py-16 bg-[#F8FAFC] min-h-[60vh]">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 space-y-6">
+          {/* Profile-Aware Recommendation Strip */}
+          <div className="rounded-xl border border-[#102B46]/15 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#475467]">
+            <span>
+              <strong className="text-[#102B46]">Matching to Your Business Profile:</strong>{' '}
+              {profile.company.originCountry} • {profile.product.productCategory} •{' '}
+              {profile.selectedBusinessModels.slice(0, 2).join(', ')}
+            </span>
+            {COUNTRY_FILTER_OPTIONS.includes(profile.company.originCountry) &&
+              country !== profile.company.originCountry && (
+                <button
+                  type="button"
+                  onClick={() => setCountry(profile.company.originCountry)}
+                  className="font-semibold text-[#9E783B] hover:underline"
+                >
+                  Filter by {profile.company.originCountry} →
+                </button>
+              )}
+          </div>
+
           {/* Mandatory Mock-Data Safeguard Banner */}
           <div className="rounded-xl border border-[#C69A55]/45 bg-[#F7F4ED] p-4 flex items-start gap-3 text-xs sm:text-[13px] text-[#7D5E29]">
             <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5 text-[#9E783B]" />

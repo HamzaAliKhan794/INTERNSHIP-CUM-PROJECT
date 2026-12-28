@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BusinessProfileProvider } from './context/BusinessProfileContext';
 import { IntroExperience } from './components/intro/IntroExperience';
 import { MainLayout } from './layouts/MainLayout';
 import { HomePage } from './pages/HomePage';
@@ -11,13 +12,14 @@ import { DiagnosticPage } from './pages/DiagnosticPage';
 import { ResourcesPage } from './pages/ResourcesPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { DashboardPage } from './pages/DashboardPage';
 import {
   PrivacyPolicyPage,
   TermsPage,
   DisclaimerPage,
 } from './pages/LegalPages';
 
-const INTRO_SESSION_KEY = 'india_entry_intro_seen_v6';
+const INTRO_SESSION_KEY = 'india_entry_intro_seen_v8';
 
 export const App: React.FC = () => {
   const [showIntro, setShowIntro] = useState<boolean>(() => {
@@ -61,27 +63,30 @@ export const App: React.FC = () => {
   };
 
   return (
-    <BrowserRouter>
-      <IntroExperience visible={showIntro} onComplete={handleCompleteIntro} />
+    <BusinessProfileProvider>
+      <BrowserRouter>
+        <IntroExperience visible={showIntro} onComplete={handleCompleteIntro} />
 
-      <MainLayout onReplayIntro={handleReplayIntro}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/how-it-works" element={<HowItWorksPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/professionals" element={<ProfessionalsPage />} />
-          <Route path="/join-professional" element={<JoinProfessionalPage />} />
-          <Route path="/diagnostic" element={<DiagnosticPage />} />
-          <Route path="/resources" element={<ResourcesPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/disclaimer" element={<DisclaimerPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </MainLayout>
-    </BrowserRouter>
+        <MainLayout onReplayIntro={handleReplayIntro}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/professionals" element={<ProfessionalsPage />} />
+            <Route path="/join-professional" element={<JoinProfessionalPage />} />
+            <Route path="/diagnostic" element={<DiagnosticPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/disclaimer" element={<DisclaimerPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </MainLayout>
+      </BrowserRouter>
+    </BusinessProfileProvider>
   );
 };
 

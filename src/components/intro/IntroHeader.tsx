@@ -12,8 +12,9 @@ interface IntroHeaderProps {
 }
 
 const NAV_LINKS = [
-  { id: 'metro-cities', label: 'Metro Hubs' },
+  { id: 'business-assessment', label: 'Business Assessment' },
   { id: 'business-explorer', label: 'Explore Industries' },
+  { id: 'metro-cities', label: 'Metro Hubs' },
   { id: 'journey-path', label: '7-Stage Journey' },
 ];
 

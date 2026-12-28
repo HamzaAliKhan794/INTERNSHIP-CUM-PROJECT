@@ -3,12 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { IntroCityId, OpportunityCategory } from '../../data/introData';
 import { IntroHeader } from './IntroHeader';
+import { InvestorAssessment } from '../assessment/InvestorAssessment';
 import { UnifiedHeroSection } from './UnifiedHeroSection';
 import { MetroCitiesSection } from './MetroCitiesSection';
 import { BusinessExplorerSection } from './BusinessExplorerSection';
 import { WindingJourneyScene } from './WindingJourneyScene';
 import { ClosingScene } from './ClosingScene';
 import { AuthModal, type AuthMode } from '../common/AuthModal';
+import type { AssessmentInput, MockAuthUser } from '../../types/assessment';
+import { saveAuthenticatedAssessmentPreview } from '../../services/assessmentService';
+import { useBusinessProfile } from '../../context/BusinessProfileContext';
 
 interface IntroExperienceProps {
   visible: boolean;
@@ -20,6 +24,7 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
   onComplete,
 }) => {
   const navigate = useNavigate();
+  const { syncFromAuthUser } = useBusinessProfile();
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const exitTimerRef = useRef<number | null>(null);
 
@@ -31,6 +36,12 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
 
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('signin');
+  const [pendingSave, setPendingSave] = useState<{
+    input: AssessmentInput;
+    recommendedStrategy: 'import' | 'manufacture' | 'hybrid';
+    recommendedHubs: string[];
+    lastCompletedStep: number;
+  } | null>(null);
 
   useEffect(() => {
     return () => {
@@ -111,6 +122,45 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
     setAuthOpen(true);
   }, []);
 
+  const handleStartJourneyWithAuth = useCallback(
+    (
+      assessmentInput: AssessmentInput,
+      recommendedStrategy: 'import' | 'manufacture' | 'hybrid',
+      recommendedHubs: string[],
+      lastCompletedStep: number
+    ) => {
+      setPendingSave({
+        input: assessmentInput,
+        recommendedStrategy,
+        recommendedHubs,
+        lastCompletedStep,
+      });
+      setAuthMode('signup');
+      setAuthOpen(true);
+    },
+    []
+  );
+
+  const handleAuthenticated = useCallback(
+    (user: MockAuthUser) => {
+      syncFromAuthUser(user);
+      if (pendingSave) {
+        saveAuthenticatedAssessmentPreview({
+          assessmentId: pendingSave.input.assessmentId,
+          investorId: user.investorId,
+          savedAt: new Date().toISOString(),
+          input: pendingSave.input,
+          recommendedStrategy: pendingSave.recommendedStrategy,
+          recommendedHubs: pendingSave.recommendedHubs,
+          lastCompletedStep: pendingSave.lastCompletedStep,
+        });
+        setPendingSave(null);
+        handleExit('/dashboard');
+      }
+    },
+    [pendingSave, handleExit, syncFromAuthUser]
+  );
+
   return (
     <>
       <AnimatePresence>
@@ -136,16 +186,25 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
 
             {/* Main Unified Single-Page Content */}
             <main>
-              {/* A. Main Hero Section with Search & Interactive India Map */}
-              <UnifiedHeroSection
-                selectedCityId={selectedCityId}
-                searchQuery={searchQuery}
-                onSearchQueryChange={setSearchQuery}
-                onSearchSubmit={handleHeroSearchSubmit}
-                onSelectCityFromMap={handleSelectCityAndScroll}
-                onScrollToCities={() => scrollToSection('metro-cities')}
-                onEnterPlatform={() => handleExit()}
+              {/* PRIMARY SECTION — Dynamic Business Assessment & Feasibility Intelligence */}
+              <InvestorAssessment
+                onStartJourneyWithAuth={handleStartJourneyWithAuth}
+                onFindProfessional={() => handleExit('/professionals')}
+                onExploreIndustries={() => scrollToSection('business-explorer')}
               />
+
+              {/* Supporting Section A — Main Hero Overview with Search & Interactive India Map */}
+              <div className="border-t border-[#102B46]/12 bg-[#FAF8F3]/60">
+                <UnifiedHeroSection
+                  selectedCityId={selectedCityId}
+                  searchQuery={searchQuery}
+                  onSearchQueryChange={setSearchQuery}
+                  onSearchSubmit={handleHeroSearchSubmit}
+                  onSelectCityFromMap={handleSelectCityAndScroll}
+                  onScrollToCities={() => scrollToSection('metro-cities')}
+                  onEnterPlatform={() => handleExit()}
+                />
+              </div>
 
               {/* B. All 5 Metropolitan Cities Together + Dynamic Detail Panel */}
               <MetroCitiesSection
@@ -189,6 +248,7 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
         open={authOpen}
         initialMode={authMode}
         onClose={() => setAuthOpen(false)}
+        onAuthenticated={handleAuthenticated}
       />
     </>
   );
